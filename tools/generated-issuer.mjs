@@ -3,11 +3,14 @@ import { pathToFileURL } from 'node:url';
 import { calculateJwkThumbprint, SignJWT } from 'jose';
 import { source } from './local-partner.mjs';
 
+const issuerKeys = new Map();
+
 export async function issuerExchange(attemptId, at = 75) {
   const attempt = source.tables.attempts.find(({ id }) => id === attemptId);
   if (!attempt) throw new Error('没有该调度尝试');
   const directory = source.tables.issuers.find(({ id }) => id === attempt.issuer);
-  const authority = generateKeyPairSync('ed25519');
+  if (!issuerKeys.has(directory.id)) issuerKeys.set(directory.id, generateKeyPairSync('ed25519'));
+  const authority = issuerKeys.get(directory.id);
   const runtime = generateKeyPairSync('ed25519');
   const issuerKey = { ...authority.publicKey.export({ format: 'jwk' }), kid: directory.id, alg: 'EdDSA' };
   const runtimeKey = runtime.publicKey.export({ format: 'jwk' });
