@@ -1,0 +1,167 @@
+{
+  "title": "多地赛果计算的工作负载身份与分区委托",
+  "clock": {
+    "unit": "演练分钟",
+    "origin": "比赛日约定零时",
+    "interval": "左闭右开"
+  },
+  "entryTables": [
+    "issuers",
+    "attempts",
+    "reads"
+  ],
+  "outlet": "results",
+  "tables": {
+    "issuers": [
+      {
+        "id": "room-u",
+        "issuer": "https://room-u.invalid",
+        "machineRoom": "岬云"
+      },
+      {
+        "id": "room-v",
+        "issuer": "https://room-v.invalid",
+        "machineRoom": "桥云"
+      }
+    ],
+    "buildPolicies": [
+      {
+        "id": "build-green",
+        "digest": "sha256:green-local",
+        "allow": [
+          "public",
+          "restricted"
+        ],
+        "start": 0,
+        "end": 170
+      },
+      {
+        "id": "build-grey",
+        "digest": "sha256:grey-local",
+        "allow": [
+          "public"
+        ],
+        "start": 0,
+        "end": 170
+      }
+    ],
+    "attempts": [
+      {
+        "id": "a-n1",
+        "event": "meet7",
+        "partition": "north",
+        "issuer": "room-u",
+        "subject": "job-21",
+        "build": "build-green",
+        "start": 5,
+        "end": 80,
+        "scopes": [
+          "public",
+          "restricted"
+        ]
+      },
+      {
+        "id": "a-n2",
+        "event": "meet7",
+        "partition": "north",
+        "issuer": "room-v",
+        "subject": "job-21",
+        "build": "build-grey",
+        "start": 63,
+        "end": 128,
+        "scopes": [
+          "public"
+        ]
+      },
+      {
+        "id": "a-s1",
+        "event": "meet7",
+        "partition": "south",
+        "issuer": "room-u",
+        "subject": "job-23",
+        "build": "build-grey",
+        "start": 5,
+        "end": 148,
+        "scopes": [
+          "public"
+        ]
+      }
+    ],
+    "partitionCatalog": [
+      {
+        "id": "north",
+        "event": "meet7",
+        "revision": "n-3",
+        "fields": {
+          "rank": "public",
+          "splitTime": "restricted"
+        }
+      },
+      {
+        "id": "south",
+        "event": "meet7",
+        "revision": "s-2",
+        "fields": {
+          "rank": "public",
+          "splitTime": "restricted"
+        }
+      }
+    ],
+    "buildNotices": [
+      {
+        "id": "b1",
+        "build": "build-green",
+        "effective": 47,
+        "received": 62,
+        "status": "restricted-suspended"
+      }
+    ],
+    "attemptChanges": [
+      {
+        "id": "r1",
+        "attempt": "a-n1",
+        "status": "succeeded-by",
+        "successor": "a-n2",
+        "effective": 63
+      }
+    ],
+    "reads": [
+      {
+        "id": "d1",
+        "attempt": "a-n1",
+        "partition": "north",
+        "revision": "n-3",
+        "field": "rank",
+        "category": "public",
+        "at": 12
+      },
+      {
+        "id": "d2",
+        "attempt": "a-n1",
+        "partition": "north",
+        "revision": "n-3",
+        "field": "splitTime",
+        "category": "restricted",
+        "at": 52
+      },
+      {
+        "id": "d3",
+        "attempt": "a-n2",
+        "partition": "north",
+        "revision": "n-3",
+        "field": "rank",
+        "category": "public",
+        "at": 70
+      },
+      {
+        "id": "d4",
+        "attempt": "a-s1",
+        "partition": "south",
+        "revision": "s-2",
+        "field": "rank",
+        "category": "public",
+        "at": 32
+      }
+    ]
+  }
+}
